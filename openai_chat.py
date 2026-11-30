@@ -42,7 +42,7 @@ def decision():
             answer = decision.answers[0]
             
             if answer.type == "refusal":
-                print(f"Refused: {answer.name}")
+                print(f"Refusal: {answer.type}")
 
             elif answer.type == "choice":
                 model_to_use = openai_models.get(answer.choice)
