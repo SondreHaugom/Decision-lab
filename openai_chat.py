@@ -21,7 +21,7 @@ def decision():
     while True:
         try: 
             user_promt = input("You: ")
-            if user_promt == "q":
+            if user_promt.strip().lower() == "q":
                 print("Goodbye!")
                 break
             decision = client.decisions.create(
@@ -50,7 +50,7 @@ def decision():
                     print(f"Error: Model '{answer.choice}' not found in the dictionary.",  end="\n\n")
                     continue
 
-                print(f"Model that is used: {type(model_to_use)} (confidence: {answer.confidence})", end="\n\n")
+                print(f"Model that is used: {model_to_use} (confidence: {answer.confidence})", end="\n\n")
                 chat_with_gpt(model_to_use, user_promt)
 
         except Exception as e:
@@ -76,6 +76,8 @@ def chat_with_gpt(model_to_use, user_promt):
             if event.type == "response.output_text.delta":
                 print(event.delta, end="", flush=True)
             elif event.type == "response.completed":
+                response_id = event.response.id
+            elif event.type == "response.incomplete":
                 response_id = event.response.id
             elif event.type == "error":
                 print(f"Error: {event.error.message}")
