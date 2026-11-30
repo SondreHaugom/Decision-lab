@@ -11,6 +11,8 @@
 
 - [Om prosjektet](#om-prosjektet)
 - [Funksjoner](#funksjoner)
+- [Hvordan det fungerer](#hvordan-det-fungerer)
+- [Prosjektstruktur](#prosjektstruktur)
 - [Installasjon og oppsett](#installasjon-og-oppsett)
 - [Sikkerhet og personvern](#sikkerhet-og-personvern)
 - [Lisens](#lisens)
@@ -31,9 +33,27 @@ Ikke alle spørsmål trenger den kraftigste modellen. Et enkelt "hei" kan besvar
 - **Samtalehistorikk:** Modellen husker tidligere meldinger i samtalen, også når den bytter mellom Fast og Thorough. Dette gjøres med `previous_response_id`, så historikken holdes hos OpenAI og ikke i et lokalt array.
 - **Strømming av svar:** Svaret skrives ut fortløpende mens det genereres, i stedet for at du venter på hele svaret.
 - **Feilhåndtering:** Feil fra API-et, både før og under strømmingen, skrives ut uten at programmet krasjer.
+- **Håndtering av avslag:** Hvis beslutningsmodellen nekter å ta stilling til en prompt, skrives `Refused` ut, og du kan skrive en ny melding.
 - **Kontinuerlig samtale** i terminalen til du avslutter med `q`.
 
 > **Merk:** Beslutningsmodellen ser bare meldingen du nettopp skrev, ikke resten av samtalen. Modellvalget baseres derfor kun på den siste prompten.
+
+## Hvordan det fungerer
+
+For hver melding du skriver skjer dette:
+
+1. **Beslutning:** Prompten sendes til `client.decisions.create` med `gpt-6-luna` som beslutningsmodell. Den svarer på ett flervalgsspørsmål: skal oppgaven løses med `Fast` eller `Thorough`? Svaret kommer tilbake med en confidence-verdi.
+2. **Modellvalg:** `Fast` gir `gpt-5.4-mini`, og `Thorough` gir `gpt-6-luna`. Hvis beslutningsmodellen nekter (`refusal`), hoppes resten over for denne meldingen.
+3. **Svar:** Prompten sendes til den valgte modellen med `client.responses.create` og `stream=True`. Teksten skrives ut bit for bit etter hvert som den kommer.
+4. **Historikk:** Når svaret er ferdig (`response.completed`), lagres `response.id`. Den sendes med som `previous_response_id` på neste melding, slik at modellen husker samtalen.
+
+## Prosjektstruktur
+
+| Fil | Innhold |
+| --- | --- |
+| `openai_chat.py` | Hovedprogrammet. `decision()` kjører chat-løkken og velger modell, `chat_with_gpt()` sender prompten og strømmer svaret. |
+| `model.py` | `models()` returnerer listen over modellene som kan brukes (`gpt-6-luna` og `gpt-5.4-mini`). |
+| `.env` | API-nøkkelen din. Du lager den selv, og den ligger ikke i repoet. |
 
 ## Installasjon og oppsett
 
